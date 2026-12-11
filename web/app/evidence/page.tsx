@@ -16,12 +16,9 @@ export default function EvidencePage() {
   return (
     <>
       <PageHeader title={evidencePage.title} intro={evidencePage.intro} />
-      {/* The fan, on wider screens; on a phone it would repeat the cards just below it. */}
-      <div className={styles.overview}>
-        <Section id="overview" copy={overview}>
-          <OverviewDeck />
-        </Section>
-      </div>
+      <Section id="overview" copy={overview}>
+        <OverviewDeck />
+      </Section>
       {evidencePage.groups.map((group, index) => (
         <Section
           key={group.heading}

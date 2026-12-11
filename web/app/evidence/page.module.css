@@ -1,13 +1,15 @@
-/* The deck as a fan, where it fits (see EvidenceDeck); on a phone the cards below are the same ones. */
-@media (max-width: 63.99rem) {
-  .overview {
-    display: none;
-  }
+/*
+ * The height of the deck's stage (EvidenceDeck), held while the deck loads so nothing below it moves: the
+ * swipeable row on a phone, the fan from 64rem.
+ */
+.deckSlot {
+  min-height: 27.5rem;
 }
 
-/* The height of the fan's stage (EvidenceDeck), held while the deck loads so nothing below it moves. */
-.deckSlot {
-  min-height: 32rem;
+@media (min-width: 64rem) {
+  .deckSlot {
+    min-height: 32rem;
+  }
 }
 
 .private {
