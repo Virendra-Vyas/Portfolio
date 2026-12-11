@@ -296,6 +296,8 @@ export type EvidencePage = {
   verifyLabel: string;
   groups: { heading: string; intro?: string; ids: string[] }[];
   notPublic: { heading: string; intro: string; items: { title: string; href: InternalHref; reason: string }[] };
+  /** The 3D deck at the top of the evidence page: a few artefacts from each project. */
+  overview: { heading: string; intro: string; ids: string[] };
   /** The 3D deck on the home page. */
   deck: { heading: string; intro: string; link: AnyLink; ids: string[]; hint: string };
   /** The evidence block on a case study. */

@@ -4,6 +4,7 @@ import { EvidenceGrid } from "@/components/EvidenceGrid/EvidenceGrid";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { Section } from "@/components/Section/Section";
 import { Icon } from "@/lib/icons";
+import { OverviewDeck } from "./OverviewDeck";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: evidencePage.title, description: evidencePage.intro };
@@ -11,16 +12,22 @@ export const metadata: Metadata = { title: evidencePage.title, description: evid
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 export default function EvidencePage() {
-  const { notPublic } = evidencePage;
+  const { notPublic, overview } = evidencePage;
   return (
     <>
       <PageHeader title={evidencePage.title} intro={evidencePage.intro} />
+      {/* The fan, on wider screens; on a phone it would repeat the cards just below it. */}
+      <div className={styles.overview}>
+        <Section id="overview" copy={overview}>
+          <OverviewDeck />
+        </Section>
+      </div>
       {evidencePage.groups.map((group, index) => (
         <Section
           key={group.heading}
           id={slug(group.heading)}
           copy={{ heading: group.heading, intro: group.intro }}
-          tone={index % 2 ? "tinted" : "plain"}
+          tone={index % 2 ? "plain" : "tinted"}
         >
           <EvidenceGrid items={group.ids.map(getEvidence)} labels={evidencePage} />
         </Section>
@@ -28,7 +35,7 @@ export default function EvidencePage() {
       <Section
         id="not-public"
         copy={{ heading: notPublic.heading, intro: notPublic.intro }}
-        tone={evidencePage.groups.length % 2 ? "tinted" : "plain"}
+        tone={evidencePage.groups.length % 2 ? "plain" : "tinted"}
       >
         <ul className={styles.private}>
           {notPublic.items.map((item) => (

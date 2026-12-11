@@ -28,6 +28,14 @@ for (const page of pages) {
   // Answer a consent banner the privacy-preserving way, as a visitor would, so it doesn't cover the page.
   const decline = tab.getByRole("button", { name: /^(Decline optional|Reject analytics)$/ });
   if (await decline.count()) await decline.first().click();
+  // Scroll through the page and back, so content that appears on scroll has appeared, as a reader would see it.
+  await tab.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 400) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    }
+    window.scrollTo(0, 0);
+  });
   await tab.waitForTimeout(1500);
   const png = await tab.screenshot({ type: "png" });
   for (const width of [720, 1440]) {
