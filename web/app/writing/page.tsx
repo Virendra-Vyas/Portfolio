@@ -13,9 +13,11 @@ export default function WritingPage() {
       <Section id="articles" copy={{ heading: writing.articlesHeading }}>
         <ArticleList kind="articles" items={writing.articles} pendingNote={writing.linkPendingNote} />
       </Section>
-      <Section id="open-source" copy={{ heading: writing.openSourceHeading }}>
-        <ArticleList kind="openSource" items={writing.openSource} />
-      </Section>
+      {writing.openSource.length > 0 ? (
+        <Section id="open-source" copy={{ heading: writing.openSourceHeading }}>
+          <ArticleList kind="openSource" items={writing.openSource} />
+        </Section>
+      ) : null}
     </>
   );
 }

@@ -8,6 +8,7 @@ export const site: Site = {
     "Senior full-stack .NET engineer in Eastbourne, UK. Lead Software Engineer at Datascope Systems, and founder of Yug Solutions Ltd, a bootstrapped UK software company.",
   nav: [
     { label: "Work", href: "/work/" },
+    { label: "Evidence", href: "/evidence/" },
     { label: "About", href: "/about/" },
     { label: "Writing", href: "/writing/" },
     { label: "API", href: "/api/" },

@@ -112,6 +112,8 @@ export const devicehub: CaseStudy = {
       "Four critical vulnerabilities fixed before exploitation.",
     ],
   },
+  evidenceNote:
+    "DeviceHub is Datascope Systems' product, so its code and screens are theirs and I don't publish them. I'm happy to walk through the architecture and the decisions in conversation.",
   honestStatus: {
     heading: "Status",
     paragraphs: ["DeviceHub is in production and in active development. I still lead the team."],

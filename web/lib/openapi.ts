@@ -98,7 +98,13 @@ const schemas: Record<string, Schema> = {
   Writing: object({
     articles: {
       type: "array",
-      items: object({ title: str, summary: str, platform: str, href: nullableStr }),
+      items: object({
+        title: str,
+        summary: str,
+        platform: str,
+        href: nullableStr,
+        published: { type: ["string", "null"], format: "date" },
+      }),
     },
     openSource: { type: "array", items: object({ title: str, project: str, summary: str, href: str }) },
   }),
