@@ -21,7 +21,7 @@ export const evidence: Evidence[] = [
     capturedOn: "2026-10-26",
     video: {
       src: "/evidence/govbridge-demo-60s.mp4",
-      poster: "/evidence/govbridge-demo-poster.jpg",
+      poster: "/evidence/govbridge-demo-poster.webp",
       captions: "/evidence/govbridge-demo-60s.en.vtt",
       width: 1280,
       height: 720,
@@ -248,6 +248,21 @@ export const evidencePage: EvidencePage = {
       { title: "DeviceHub", href: "/work/devicehub/", reason: "Datascope Systems' product, where I'm Lead Software Engineer." },
       { title: "ConnectResearch", href: "/work/connectresearch/", reason: "A client engagement through Yug Solutions." },
       { title: "IntelliBooks", href: "/work/intellibooks/", reason: "Not currently commercially launched." },
+    ],
+  },
+  overview: {
+    heading: "At a glance",
+    intro:
+      "Something from every project on this page. Each card opens its source; the sections below show everything, with what each one shows and when it was captured.",
+    ids: [
+      "govbridge-demo",
+      "govbridge-home",
+      "govbridge-health",
+      "article-rate-limit",
+      "stringline-confidence",
+      "yug-companies-house",
+      "yug-ledger",
+      "portfolio-guard",
     ],
   },
   deck: {

@@ -1,6 +1,6 @@
 import type { Evidence, EvidenceKind } from "@/content/schema";
 import type { IconName } from "@/content/schema";
-import { ExternalIcon, Icon } from "@/lib/icons";
+import { ExternalIcon, Icon, PlaybackIcon } from "@/lib/icons";
 import { formatIsoDate } from "@/lib/dates";
 import styles from "./EvidenceCard.module.css";
 
@@ -15,6 +15,11 @@ type EvidenceCardProps = {
   labels: EvidenceLabels;
   /** "deck": a compact face for the 3D deck, the title opening the source. "full": everything, for reading. */
   variant?: "full" | "deck";
+  /**
+   * A deck card on the same page as this item's full card picks the full card's image size, so the
+   * browser downloads each screenshot once rather than a small copy as well.
+   */
+  sharesImages?: boolean;
 };
 
 const KIND_ICON: Record<EvidenceKind, IconName> = {
@@ -30,7 +35,7 @@ const KIND_ICON: Record<EvidenceKind, IconName> = {
 const DECK_CODE_LINES = 14;
 
 /** One piece of evidence: the real artefact, what it shows, when it was captured, and where to check it. */
-export function EvidenceCard({ item, labels, variant = "full" }: EvidenceCardProps) {
+export function EvidenceCard({ item, labels, variant = "full", sharesImages = false }: EvidenceCardProps) {
   const deck = variant === "deck";
   const titleId = `evidence-${item.id}${deck ? "-deck" : ""}`;
   return (
@@ -42,7 +47,7 @@ export function EvidenceCard({ item, labels, variant = "full" }: EvidenceCardPro
     >
       {/* In a full card the artefact tilts up into view; data-reveal covers browsers without scroll-driven animation. */}
       <div className={styles.face} data-reveal={deck ? undefined : true}>
-        <Face item={item} deck={deck} />
+        <Face item={item} deck={deck} sizes={deck && !sharesImages ? DECK_SIZES : FULL_SIZES} />
       </div>
       <div className={styles.meta}>
         <p className={styles.kind}>
@@ -87,11 +92,13 @@ export function EvidenceCard({ item, labels, variant = "full" }: EvidenceCardPro
   );
 }
 
-function Face({ item, deck }: { item: Evidence; deck: boolean }) {
+const FULL_SIZES = "(min-width: 74rem) 70rem, 100vw";
+const DECK_SIZES = "22rem";
+
+function Face({ item, deck, sizes }: { item: Evidence; deck: boolean; sizes: string }) {
   switch (item.kind) {
     case "screenshot": {
       const { src, alt, width, height, url } = item.image;
-      const sizes = deck ? "22rem" : "(min-width: 74rem) 70rem, 100vw";
       return (
         <figure className={styles.browser}>
           <div className={styles.chrome} aria-hidden>
@@ -120,6 +127,18 @@ function Face({ item, deck }: { item: Evidence; deck: boolean }) {
     }
     case "video": {
       const { src, poster, captions, width, height, transcript } = item.video;
+      // In the deck the whole card is a link, so it shows the poster rather than a player with controls.
+      if (deck) {
+        return (
+          <div className={styles.still}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export; the poster is already sized */}
+            <img src={poster} alt="" width={width} height={height} loading="lazy" decoding="async" className={styles.shot} />
+            <span className={styles.play}>
+              <PlaybackIcon playing={false} size={22} />
+            </span>
+          </div>
+        );
+      }
       return (
         <div className={styles.player}>
           <video
@@ -135,12 +154,10 @@ function Face({ item, deck }: { item: Evidence; deck: boolean }) {
             <source src={src} type="video/mp4" />
             <track kind="captions" src={captions} srcLang="en" label="English" default />
           </video>
-          {deck ? null : (
-            <details className={styles.transcript}>
-              <summary>Transcript</summary>
-              <p>{transcript}</p>
-            </details>
-          )}
+          <details className={styles.transcript}>
+            <summary>Transcript</summary>
+            <p>{transcript}</p>
+          </details>
         </div>
       );
     }

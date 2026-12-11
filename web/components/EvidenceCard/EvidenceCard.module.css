@@ -161,6 +161,33 @@
   background: #000;
 }
 
+/* The deck's video card: the real poster, marked as a video. */
+.still {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: #000;
+}
+
+.still .shot {
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: rgb(10 10 10 / 0.8);
+  color: #fff;
+  transform: translate(-50%, -50%);
+}
+
 .transcript {
   padding-inline: var(--space-3);
   color: var(--color-text-muted);
