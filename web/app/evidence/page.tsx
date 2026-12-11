@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { evidencePage, getEvidence } from "@/content/evidence";
-import { EvidenceDeck } from "@/components/EvidenceDeck/EvidenceDeck";
 import { EvidenceGrid } from "@/components/EvidenceGrid/EvidenceGrid";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { Section } from "@/components/Section/Section";
 import { Icon } from "@/lib/icons";
+import { OverviewDeck } from "./OverviewDeck";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: evidencePage.title, description: evidencePage.intro };
@@ -19,12 +19,7 @@ export default function EvidencePage() {
       {/* The fan, on wider screens; on a phone it would repeat the cards just below it. */}
       <div className={styles.overview}>
         <Section id="overview" copy={overview}>
-          <EvidenceDeck
-            items={overview.ids.map(getEvidence)}
-            labels={evidencePage}
-            hint={evidencePage.deck.hint}
-            sharesImages
-          />
+          <OverviewDeck />
         </Section>
       </div>
       {evidencePage.groups.map((group, index) => (

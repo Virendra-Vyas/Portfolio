@@ -5,6 +5,11 @@
   }
 }
 
+/* The height of the fan's stage (EvidenceDeck), held while the deck loads so nothing below it moves. */
+.deckSlot {
+  min-height: 32rem;
+}
+
 .private {
   display: grid;
   gap: var(--space-4);
