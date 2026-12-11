@@ -1,5 +1,6 @@
 import { apiPage } from "@/content/apiPage";
 import { featuredCaseStudies } from "@/content/caseStudies";
+import { evidencePage, getEvidence } from "@/content/evidence";
 import { home } from "@/content/home";
 import { profile, profileFacts } from "@/content/profile";
 import { site } from "@/content/site";
@@ -8,6 +9,7 @@ import { about } from "@/content/about";
 import { ApiTeaser } from "@/components/ApiTeaser/ApiTeaser";
 import { CaseStudyCard } from "@/components/CaseStudyCard/CaseStudyCard";
 import { ContactCta } from "@/components/ContactCta/ContactCta";
+import { EvidenceDeck } from "@/components/EvidenceDeck/EvidenceDeck";
 import { Founder } from "@/components/Founder/Founder";
 import { Hero } from "@/components/Hero/Hero";
 import { Waves } from "@/components/Waves/Waves";
@@ -46,6 +48,13 @@ export default function Home() {
         secondaryAction={home.secondaryAction}
         cvAction={home.cvAction}
       />
+      <Section id="evidence" copy={evidencePage.deck}>
+        <EvidenceDeck
+          items={evidencePage.deck.ids.map(getEvidence)}
+          labels={evidencePage}
+          hint={evidencePage.deck.hint}
+        />
+      </Section>
       <Section id="founder" copy={home.founder}>
         <Founder founder={home.founder} />
       </Section>

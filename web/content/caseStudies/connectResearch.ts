@@ -74,6 +74,8 @@ export const connectResearch: CaseStudy = {
       "Monitoring cost down about 40 percent.",
     ],
   },
+  evidenceNote:
+    "ConnectResearch was client work through Yug Solutions. The code and screens belong to the client, so they aren't public. I'm happy to walk through the architecture and the decisions in conversation.",
   honestStatus: {
     heading: "Status",
     paragraphs: [

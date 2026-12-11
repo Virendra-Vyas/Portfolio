@@ -73,7 +73,12 @@ export type IconName =
   | "layout"
   | "database"
   | "cloud"
-  | "shield";
+  | "shield"
+  | "monitor"
+  | "video"
+  | "file-text"
+  | "scroll"
+  | "lock";
 
 /* ------------------------------------------------------------------ Profile */
 
@@ -198,6 +203,8 @@ export type CaseStudy = {
   honestStatus: Section;
   /** Only where I have said what comes next. */
   next?: Section;
+  /** For work with nothing public to show: says so plainly, instead of an evidence gallery. */
+  evidenceNote?: string;
 };
 
 /* -------------------------------------------------------- Shorter work cards */
@@ -237,6 +244,65 @@ export type AiPage = {
   practices: AiPractice[];
 };
 
+/* ----------------------------------------------------------------- Evidence */
+
+/**
+ * Something a visitor can check for themselves: a capture of a live page, a real API response, code at a
+ * pinned commit, an article, a public record. Every item names its source, and captures carry the date
+ * they were taken, because a screenshot is only evidence of what the page showed on that day.
+ */
+type EvidenceBase = {
+  /** Anchor on the evidence page, e.g. "govbridge-home". */
+  id: string;
+  title: string;
+  caption: string;
+  /** Where to verify it. */
+  source: ExternalLink;
+  /** The case study it supports, if any. */
+  project?: string;
+  /** YYYY-MM-DD the capture was taken, for anything that could have changed since. */
+  capturedOn?: string;
+};
+
+export type Evidence =
+  | (EvidenceBase & {
+      kind: "screenshot";
+      /** Path prefix under public/; files are `${src}-${width}.avif|webp` and `${src}-1440.jpg`. */
+      image: { src: InternalHref; alt: string; width: number; height: number; url: string };
+    })
+  | (EvidenceBase & {
+      kind: "video";
+      video: { src: InternalHref; poster: InternalHref; captions: InternalHref; width: number; height: number; transcript: string };
+    })
+  | (EvidenceBase & {
+      kind: "code";
+      code: { language: string; path: string; firstLine: number; commit: string; text: string };
+    })
+  | (EvidenceBase & {
+      kind: "response";
+      response: { request: string; status: string; body: string };
+    })
+  | (EvidenceBase & { kind: "article"; article: { platform: string; published: string; minutes: number } })
+  | (EvidenceBase & { kind: "record"; record: { register: string; reference: string; facts: Fact[] } });
+
+export type EvidenceKind = Evidence["kind"];
+
+export type EvidencePage = {
+  title: string;
+  intro: string;
+  /** Labels for each kind, shown on cards and as filters. */
+  kindLabels: Record<EvidenceKind, string>;
+  capturedLabel: string;
+  verifyLabel: string;
+  groups: { heading: string; intro?: string; ids: string[] }[];
+  notPublic: { heading: string; intro: string; items: { title: string; href: InternalHref; reason: string }[] };
+  /** The 3D deck on the home page. */
+  deck: { heading: string; intro: string; link: AnyLink; ids: string[]; hint: string };
+  /** The evidence block on a case study. */
+  caseStudyHeading: string;
+  caseStudyMore: string;
+};
+
 /* ------------------------------------------------------------------ Writing */
 
 export type Article = {
@@ -245,6 +311,8 @@ export type Article = {
   platform: string;
   /** Omitted until the URL is confirmed. */
   href?: ExternalHref;
+  /** Publication date, YYYY-MM-DD. */
+  published?: string;
 };
 
 export type OpenSourceContribution = {

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { caseStudies, getCaseStudy } from "@/content/caseStudies";
+import { evidence, evidencePage } from "@/content/evidence";
 import { work } from "@/content/work";
 import { ArchitectureDiagram } from "@/components/ArchitectureDiagram/ArchitectureDiagram";
+import { EvidenceGrid } from "@/components/EvidenceGrid/EvidenceGrid";
 import { CaseStudyHeader } from "@/components/CaseStudyHeader/CaseStudyHeader";
 import { Container } from "@/components/Container/Container";
 import { NextLink } from "@/components/NextLink/NextLink";
@@ -28,6 +30,7 @@ export default async function CaseStudyPage({ params }: Props) {
   if (!study) notFound();
 
   const { labels } = work;
+  const proof = evidence.filter((item) => item.project === study.slug);
   const next = caseStudies[(caseStudies.indexOf(study) + 1) % caseStudies.length];
 
   return (
@@ -56,6 +59,21 @@ export default async function CaseStudyPage({ params }: Props) {
         </section>
 
         <ProseSection section={study.outcome} />
+
+        {proof.length > 0 || study.evidenceNote ? (
+          <section className={styles.group} aria-labelledby="evidence">
+            <div className={styles.evidenceHead}>
+              <h2 id="evidence" className={styles.groupHeading}>
+                {evidencePage.caseStudyHeading}
+              </h2>
+              <a href="/evidence/" className={styles.evidenceMore}>
+                {evidencePage.caseStudyMore}
+              </a>
+            </div>
+            {study.evidenceNote ? <p className={styles.evidenceNote}>{study.evidenceNote}</p> : null}
+            {proof.length > 0 ? <EvidenceGrid items={proof} labels={evidencePage} /> : null}
+          </section>
+        ) : null}
         <ProseSection section={study.honestStatus} tone="callout" />
         {study.next ? <ProseSection section={study.next} /> : null}
       </Container>

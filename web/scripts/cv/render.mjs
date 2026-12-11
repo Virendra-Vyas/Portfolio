@@ -25,7 +25,8 @@ const server = createServer((req, res) => {
 }).listen(0);
 const { port } = server.address();
 
-const browser = await chromium.launch();
+// CHROME_PATH lets a machine whose Playwright browser build differs point at the Chromium it has.
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const page = await browser.newPage();
 await page.goto(`http://localhost:${port}/cv/`, { waitUntil: "networkidle" });
 await page.evaluate(() => document.fonts.ready);

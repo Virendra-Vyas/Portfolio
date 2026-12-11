@@ -14,3 +14,11 @@ export function formatYearMonth({ year, month }: YearMonth): string {
 export function isoYearMonth({ year, month }: YearMonth): string {
   return `${year}-${String(month).padStart(2, "0")}`;
 }
+
+const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "25 Aug 2026" from an ISO date "2026-08-25", without depending on the visitor's time zone. */
+export function formatIsoDate(iso: string): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  return `${day} ${SHORT_MONTHS[month - 1]} ${year}`;
+}

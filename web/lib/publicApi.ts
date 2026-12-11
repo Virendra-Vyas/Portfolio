@@ -162,6 +162,7 @@ export function writingResponse() {
         summary: article.summary,
         platform: article.platform,
         href: article.href ?? null,
+        published: article.published ?? null,
       })),
       openSource: writing.openSource,
     },

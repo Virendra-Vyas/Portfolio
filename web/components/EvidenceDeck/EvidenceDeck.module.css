@@ -1,0 +1,158 @@
+/*
+ * Everywhere by default (phones, touch screens, reduced motion, no JavaScript on a small screen): a row
+ * of cards to swipe, snapping to the middle.
+ */
+.stage {
+  position: relative;
+}
+
+.deck {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0 calc(var(--gutter) * -1);
+  padding: var(--space-4) var(--gutter) var(--space-6);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: thin;
+}
+
+.item {
+  position: relative;
+  flex: 0 0 min(80vw, 19.5rem);
+  height: 26rem;
+  scroll-snap-align: center;
+}
+
+.hint {
+  display: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+/*
+ * On a phone each card turns as it passes through the middle of the row, tied to the swipe itself.
+ * Transform only, so a card is always fully legible.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .item {
+      animation: swing linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+
+@keyframes swing {
+  0% {
+    transform: perspective(900px) rotateY(38deg) scale(0.88);
+  }
+
+  50% {
+    transform: perspective(900px) rotateY(0deg) scale(1);
+  }
+
+  100% {
+    transform: perspective(900px) rotateY(-38deg) scale(0.88);
+  }
+}
+
+/*
+ * A large screen with a mouse: a 3D fan. Each card's place comes from its distance to the front card
+ * (--x, --z, --ry, --o, set by the component); the pointer tilts the whole deck (--px, --py).
+ */
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .stage {
+    --px: 0;
+    --py: 0;
+    height: 32rem;
+    perspective: 1800px;
+    perspective-origin: 50% 40%;
+  }
+
+  /* A soft floor shadow, so the fan stands on the page rather than floating. */
+  .stage::before {
+    content: "";
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: 2.25rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.16), transparent);
+    filter: blur(6px);
+    pointer-events: none;
+  }
+
+  .deck {
+    position: relative;
+    display: block;
+    height: 28rem;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(var(--py) * -5deg)) rotateY(calc(var(--px) * 8deg));
+    transition: transform 500ms var(--ease-out);
+  }
+
+  .item {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 20rem;
+    height: 27rem;
+    margin-left: -10rem;
+    opacity: var(--o);
+    transform: translateX(calc(var(--x) * 1rem)) translateZ(calc(var(--z) * 1px)) rotateY(calc(var(--ry) * 1deg));
+    transition:
+      transform 750ms var(--ease-out),
+      opacity 400ms var(--ease-out);
+    animation: none;
+    will-change: transform;
+  }
+
+  /* A card at the side comes forward when clicked. */
+  .item:not([data-active]) {
+    cursor: pointer;
+  }
+
+  /* A sheen across the front card that follows the pointer. */
+  .item::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: var(--radius-xl);
+    background: radial-gradient(
+      circle at calc((var(--px) + 1) * 50%) calc((var(--py) + 1) * 35%),
+      rgb(255 255 255 / 0.22),
+      transparent 55%
+    );
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out);
+    pointer-events: none;
+  }
+
+  .stage:hover .item[data-active]::after {
+  }
+
+  /* Before the deck is reached: a pile, lying back, waiting to be dealt. */
+  .stage[data-stage="stacked"] .item {
+    opacity: 0;
+    transform: translateY(6rem) translateZ(calc(var(--i) * -12px)) rotateX(55deg) rotateZ(calc((var(--i) - 3) * 3deg));
+  }
+
+  /* Dealt one after another, then free to follow the pointer without delay. */
+  .stage[data-stage="dealing"] .item {
+    transition-delay: calc(var(--i) * 90ms);
+    transition-duration: 1100ms, 600ms;
+  }
+
+  .hint {
+    display: block;
+  }
+}

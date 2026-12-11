@@ -71,6 +71,8 @@ export const intellibooks: CaseStudy = {
       "Calculation processing with full audit trails.",
     ],
   },
+  evidenceNote:
+    "IntelliBooks is not currently commercially launched, so there are no public screens or code to show. I'm happy to walk through the architecture and the decisions in conversation.",
   honestStatus: {
     heading: "Honest status",
     paragraphs: ["IntelliBooks is not currently commercially launched."],

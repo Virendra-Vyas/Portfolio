@@ -1,4 +1,5 @@
 import type { Article, OpenSourceContribution } from "@/content/schema";
+import { formatIsoDate } from "@/lib/dates";
 import styles from "./ArticleList.module.css";
 
 type ArticleListProps =
@@ -17,6 +18,12 @@ export function ArticleList(props: ArticleListProps) {
               <p className={styles.summary}>{article.summary}</p>
               <p className={styles.meta}>
                 {article.platform}
+                {article.published ? (
+                  <>
+                    {" · "}
+                    <time dateTime={article.published}>{formatIsoDate(article.published)}</time>
+                  </>
+                ) : null}
                 {article.href ? null : ` · ${props.pendingNote}`}
               </p>
             </li>

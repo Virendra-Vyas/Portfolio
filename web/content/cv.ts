@@ -9,7 +9,7 @@ export const cv: CvCopy = {
     achievements: "Key achievements",
     experience: "Experience",
     skills: "Skills",
-    writing: "Writing and open source",
+    writing: "Writing",
     education: "Education",
     certifications: "Certifications",
     languages: "Languages",
