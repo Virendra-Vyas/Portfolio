@@ -10,6 +10,7 @@
 
 .deck {
   display: flex;
+  gap: var(--space-4);
   margin: 0 calc(var(--gutter) * -1);
   /* Room either side to bring the first and last cards to the middle. */
   padding: var(--space-5) calc(50% + var(--gutter) - var(--card) / 2) var(--space-6);
@@ -28,18 +29,7 @@
   position: relative;
   flex: 0 0 var(--card);
   height: 24rem;
-  margin-inline: var(--overlap);
   scroll-snap-align: center;
-}
-
-@media (max-width: 63.99rem) {
-  .item:first-child {
-    margin-left: 0;
-  }
-
-  .item:last-child {
-    margin-right: 0;
-  }
 }
 
 .hint {
@@ -55,11 +45,41 @@
  * Transform only, so a card is always fully legible.
  */
 @media (max-width: 63.99rem) and (prefers-reduced-motion: no-preference) {
+  /*
+   * The cards overlap only where they also turn and stack, with the middle one on top. Otherwise (reduced
+   * motion, or neither the CSS animation nor the measuring script available) each card would cover part of
+   * the one before it, so the row keeps its gaps.
+   */
   @supports (animation-timeline: view()) {
+    .deck {
+      gap: 0;
+    }
+
     .item {
+      margin-inline: var(--overlap);
       animation: swing linear both;
       animation-timeline: view(inline);
     }
+
+    .item:first-child {
+      margin-left: 0;
+    }
+
+    .item:last-child {
+      margin-right: 0;
+    }
+  }
+
+  .deck[data-swing="measured"] {
+    gap: 0;
+  }
+
+  .deck[data-swing="measured"] .item:not(:first-child) {
+    margin-left: var(--overlap);
+  }
+
+  .deck[data-swing="measured"] .item:not(:last-child) {
+    margin-right: var(--overlap);
   }
 
   .deck[data-swing="measured"] .item {
