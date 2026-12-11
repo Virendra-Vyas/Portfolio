@@ -1,8 +1,10 @@
 /*
- * Everywhere by default (phones, touch screens, reduced motion, no JavaScript on a small screen): a row
- * of cards to swipe, snapping to the middle.
+ * Below 64rem (phones, small tablets): a row of cards to swipe, overlapping like a cover flow, starting
+ * with the first card in the middle so its neighbour shows, turned, at the side.
  */
 .stage {
+  --card: min(62vw, 17rem);
+  --overlap: calc(var(--card) * -0.16);
   position: relative;
 }
 
@@ -10,19 +12,23 @@
   display: flex;
   gap: var(--space-4);
   margin: 0 calc(var(--gutter) * -1);
-  padding: var(--space-4) var(--gutter) var(--space-6);
+  /* Room either side to bring the first and last cards to the middle. */
+  padding: var(--space-5) calc(50% + var(--gutter) - var(--card) / 2) var(--space-6);
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--gutter);
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.deck::-webkit-scrollbar {
+  display: none;
 }
 
 .item {
   position: relative;
-  flex: 0 0 min(80vw, 19.5rem);
-  height: 26rem;
+  flex: 0 0 var(--card);
+  height: 24rem;
   scroll-snap-align: center;
 }
 
@@ -34,37 +40,87 @@
 }
 
 /*
- * On a phone each card turns as it passes through the middle of the row, tied to the swipe itself.
+ * Each card turns as it passes through the middle of the row, tied to the swipe itself: in CSS where the
+ * browser supports scroll-driven animation, otherwise from the distances the component measures (--r, --a).
  * Transform only, so a card is always fully legible.
  */
-@media (prefers-reduced-motion: no-preference) {
+@media (max-width: 63.99rem) and (prefers-reduced-motion: no-preference) {
+  /*
+   * The cards overlap only where they also turn and stack, with the middle one on top. Otherwise (reduced
+   * motion, or neither the CSS animation nor the measuring script available) each card would cover part of
+   * the one before it, so the row keeps its gaps.
+   */
   @supports (animation-timeline: view()) {
+    .deck {
+      gap: 0;
+    }
+
     .item {
+      margin-inline: var(--overlap);
       animation: swing linear both;
       animation-timeline: view(inline);
     }
+
+    .item:first-child {
+      margin-left: 0;
+    }
+
+    .item:last-child {
+      margin-right: 0;
+    }
+  }
+
+  .deck[data-swing="measured"] {
+    gap: 0;
+  }
+
+  .deck[data-swing="measured"] .item:not(:first-child) {
+    margin-left: var(--overlap);
+  }
+
+  .deck[data-swing="measured"] .item:not(:last-child) {
+    margin-right: var(--overlap);
+  }
+
+  .deck[data-swing="measured"] .item {
+    z-index: var(--zi, 0);
+    transform: perspective(900px) rotateY(calc(var(--r, 0) * 50deg)) scale(calc(1 - var(--a, 0) * 0.18));
+  }
+
+  /* The first time the row is reached it rises from lying back, like a hand of cards being lifted. */
+  .deck {
+    transform-origin: 50% 100%;
+    transition: transform 1000ms var(--ease-out);
+  }
+
+  .stage[data-stage="stacked"] .deck {
+    transform: perspective(1200px) rotateX(50deg) translateY(4rem) scale(0.9);
   }
 }
 
+/* The card in the middle is on top; the overlapping ones either side turn and tuck behind it. */
 @keyframes swing {
   0% {
-    transform: perspective(900px) rotateY(38deg) scale(0.88);
+    z-index: 0;
+    transform: perspective(900px) rotateY(50deg) scale(0.82);
   }
 
   50% {
+    z-index: 10;
     transform: perspective(900px) rotateY(0deg) scale(1);
   }
 
   100% {
-    transform: perspective(900px) rotateY(-38deg) scale(0.88);
+    z-index: 0;
+    transform: perspective(900px) rotateY(-50deg) scale(0.82);
   }
 }
 
 /*
- * A large screen with a mouse: a 3D fan. Each card's place comes from its distance to the front card
- * (--x, --z, --ry, --o, set by the component); the pointer tilts the whole deck (--px, --py).
+ * 64rem and up, whatever the pointer: a 3D fan. Each card's place comes from its distance to the front
+ * card (--x, --z, --ry, --o, set by the component). With reduced motion the fan is still shown, but still.
  */
-@media (min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 64rem) {
   .stage {
     --px: 0;
     --py: 0;
@@ -95,8 +151,8 @@
     padding: 0;
     overflow: visible;
     transform-style: preserve-3d;
-    transform: rotateX(calc(var(--py) * -5deg)) rotateY(calc(var(--px) * 8deg));
-    transition: transform 500ms var(--ease-out);
+    /* The deck's own plane would sit in front of the cards set back from it and swallow their clicks. */
+    pointer-events: none;
   }
 
   .item {
@@ -105,19 +161,37 @@
     left: 50%;
     width: 20rem;
     height: 27rem;
-    margin-left: -10rem;
+    margin: 0 0 0 -10rem;
     opacity: var(--o);
     transform: translateX(calc(var(--x) * 1rem)) translateZ(calc(var(--z) * 1px)) rotateY(calc(var(--ry) * 1deg));
+  }
+
+  .item {
+    pointer-events: auto;
+  }
+
+  /* Cards faded out at the far ends can't be clicked; a card at the side comes forward when chosen. */
+  .item[data-far] {
+    pointer-events: none;
+  }
+
+  .item:not([data-active]) {
+    cursor: pointer;
+  }
+}
+
+/* The fan in motion: the pointer tilts the deck (--px, --py), cards glide forward and are dealt in. */
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .deck {
+    transform: rotateX(calc(var(--py) * -5deg)) rotateY(calc(var(--px) * 8deg));
+    transition: transform 500ms var(--ease-out);
+  }
+
+  .item {
     transition:
       transform 750ms var(--ease-out),
       opacity 400ms var(--ease-out);
-    animation: none;
     will-change: transform;
-  }
-
-  /* A card at the side comes forward when clicked. */
-  .item:not([data-active]) {
-    cursor: pointer;
   }
 
   /* A sheen across the front card that follows the pointer. */
@@ -138,6 +212,7 @@
   }
 
   .stage:hover .item[data-active]::after {
+    opacity: 1;
   }
 
   /* Before the deck is reached: a pile, lying back, waiting to be dealt. */
@@ -151,7 +226,10 @@
     transition-delay: calc(var(--i) * 90ms);
     transition-duration: 1100ms, 600ms;
   }
+}
 
+/* The hint describes moving a mouse across the deck, so it shows only where that is possible. */
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .hint {
     display: block;
   }

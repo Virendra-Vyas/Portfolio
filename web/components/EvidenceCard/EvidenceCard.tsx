@@ -40,7 +40,8 @@ export function EvidenceCard({ item, labels, variant = "full" }: EvidenceCardPro
       aria-labelledby={titleId}
       id={deck ? undefined : item.id}
     >
-      <div className={styles.face}>
+      {/* In a full card the artefact tilts up into view; data-reveal covers browsers without scroll-driven animation. */}
+      <div className={styles.face} data-reveal={deck ? undefined : true}>
         <Face item={item} deck={deck} />
       </div>
       <div className={styles.meta}>

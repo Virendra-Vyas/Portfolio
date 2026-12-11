@@ -478,6 +478,27 @@
   }
 }
 
+/*
+ * The site's scroll reveal fades and slides; here it only tilts, and only where scroll-driven animation is
+ * missing (the animation above takes precedence where it runs).
+ */
+:global(.js-reveal) .full .face[data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+@supports not (animation-timeline: view()) {
+  :global(.js-reveal) .full .face[data-reveal] {
+    transform-origin: 50% 100%;
+    transform: perspective(1200px) rotateX(28deg) translateY(56px) scale(0.92);
+    transition: transform 1000ms var(--ease-out);
+  }
+
+  :global(.js-reveal) .full .face[data-reveal]:global(.is-visible) {
+    transform: none;
+  }
+}
+
 @keyframes lift {
   /* Transform only: the artefact is always fully legible, whatever point of the motion it is caught at. */
   from {
